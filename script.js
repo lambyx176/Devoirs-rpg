@@ -94,7 +94,7 @@ function updateUI() {
 
     // Thème
     document.documentElement.setAttribute("data-theme", state.theme);
-    const themeLevels =;
+    const themeLevels = [5, 10, 15];
     ["neon", "parchment", "pixel"].forEach((t, idx) => {
         const reqLvl = themeLevels[idx];
         const btn = document.getElementById("btn-theme-" + t);
@@ -254,8 +254,7 @@ date: new Date().toLocaleDateString()
 }
 if (activeChallenge && result.errorsCount < activeChallenge.errors && result.errorsCount === 0) {
 earnedXP += 30;
-statusMsg += "
-🏆 Défi d'ami remporté ! Bonus de +30 XP !";
+statusMsg += "<br>🏆 Défi d'ami remporté ! Bonus de +30 XP !";
 state.pvpWon = true;
 activeChallenge = null;
 }
@@ -267,7 +266,7 @@ statusMsg += " (Doublé par ta potion !)";
 state.totalXP += earnedXP;
 state.gold += earnedGold;
 saveState();
-feedbackBox.innerHTML = statusMsg + '' + result.feedback + "";
+feedbackBox.innerHTML = statusMsg + "<br>" + result.feedback;
 }
 // --- 6. MODE ENTRAÎNEMENT ---
 let currentTrainingAns = "";
@@ -312,8 +311,9 @@ const code = document.getElementById("pvp-import").value.trim();
 const data = JSON.parse(decodeURIComponent(atob(code)));
 activeChallenge = data;
 document.getElementById("pvp-active-box").style.display = "block";
-document.getElementById("pvp-info").innerHTML = '⚔️ Défi chargé : "' + data.title + '" (Score de ton ami : ' + data.errors + ' faute(s)).
-Va dans l'onglet Quête et réussis cet exercice avec 0 faute pour gagner +30 XP bonus !';
+document.getElementById("pvp-info").innerHTML =
+  '⚔️ Défi chargé : "' + data.title + '" (Score de ton ami : ' +
+  data.errors + ' faute(s)).<br>Va dans l\'onglet Quête et réussis cet exercice avec 0 faute pour gagner +30 XP bonus !';
 } catch (e) {
 alert("Code de défi invalide !");
 }
