@@ -50,7 +50,6 @@
 
     function setStatus(message) { status.textContent = message; }
 
-    // Réduit les grandes photos pour limiter la mémoire consommée par WebGPU.
     async function prepareImage(file) {
         if (!file || !["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
             throw new Error("Choisis une image PNG, JPEG ou WebP.");
