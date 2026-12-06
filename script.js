@@ -26,19 +26,19 @@ function calculateLevelFromTotalXP(totalXP) {
 const defaultState = {
     totalXP: 0,
     gold: 50,
-    theme: 'default',
+    theme: "default",
     inventory: { hint: 1, double: 1 },
     doubleActive: false,
     history: [],
     badges: [],
-    workerUrl: ''
+    workerUrl: ""
 };
 
-let state = JSON.parse(localStorage.getItem('questHomeworkState')) || defaultState;
+let state = JSON.parse(localStorage.getItem("questHomeworkState")) || defaultState;
 let activeChallenge = null;
 
 function saveState() {
-    localStorage.setItem('questHomeworkState', JSON.stringify(state));
+    localStorage.setItem("questHomeworkState", JSON.stringify(state));
     updateUI();
 }
 
@@ -59,80 +59,83 @@ const pets = [
 ];
 
 const allBadges = [
-    { id: 'first', icon: '🗡️', name: '1ère Quête', check: s => s.history.some(h => h.completed) },
-    { id: 'fixer', icon: '🛠️', name: 'Rédemption', check: s => s.history.some(h => h.corrected) },
-    { id: 'lvl5', icon: '⭐', name: 'Niveau 5', check: s => calculateLevelFromTotalXP(s.totalXP).level >= 5 },
-    { id: 'rich', icon: '💰', name: 'Trésorier', check: s => s.gold >= 300 },
-    { id: 'streak3', icon: '🔥', name: '3 Devoirs', check: s => s.history.filter(h => h.completed).length >= 3 },
-    { id: 'pvp', icon: '🤝', name: 'Duelliste', check: s => s.pvpWon }
+    { id: "first", icon: "🗡️", name: "1ère Quête", check: s => s.history.some(h => h.completed) },
+    { id: "fixer", icon: "🛠️", name: "Rédemption", check: s => s.history.some(h => h.corrected) },
+    { id: "lvl5", icon: "⭐", name: "Niveau 5", check: s => calculateLevelFromTotalXP(s.totalXP).level >= 5 },
+    { id: "rich", icon: "💰", name: "Trésorier", check: s => s.gold >= 300 },
+    { id: "streak3", icon: "🔥", name: "3 Devoirs", check: s => s.history.filter(h => h.completed).length >= 3 },
+    { id: "pvp", icon: "🤝", name: "Duelliste", check: s => s.pvpWon }
 ];
 
 // --- 4. MISE À JOUR DE L'INTERFACE ---
 function updateUI() {
     const { level, currentLevelXP, neededXP } = calculateLevelFromTotalXP(state.totalXP);
     
-    document.getElementById('player-level').innerText = level;
-    document.getElementById('total-xp').innerText = state.totalXP;
-    document.getElementById('player-gold').innerText = state.gold;
-    document.getElementById('xp-text').innerText = currentLevelXP + " / " + neededXP + " XP";
-    document.getElementById('xp-bar').style.width = ((currentLevelXP / neededXP) * 100) + "%";
+    document.getElementById("player-level").innerText = level;
+    document.getElementById("total-xp").innerText = state.totalXP;
+    document.getElementById("player-gold").innerText = state.gold;
+    document.getElementById("xp-text").innerText = currentLevelXP + " / " + neededXP + " XP";
+    document.getElementById("xp-bar").style.width = ((currentLevelXP / neededXP) * 100) + "%";
 
     // Titre
     const currentTitle = [...titles].reverse().find(t => level >= t.minLvl);
-    document.getElementById('player-title').innerText = currentTitle.name;
+    document.getElementById("player-title").innerText = currentTitle.name;
 
     // Familier
     const currentPet = [...pets].reverse().find(p => level >= p.minLvl);
-    document.getElementById('pet-emoji').innerText = currentPet.emoji;
-    document.getElementById('pet-name').innerText = currentPet.name;
-    document.getElementById('pet-desc').innerText = currentPet.desc;
+    document.getElementById("pet-emoji").innerText = currentPet.emoji;
+    document.getElementById("pet-name").innerText = currentPet.name;
+    document.getElementById("pet-desc").innerText = currentPet.desc;
 
     // Inventaire
-    document.getElementById('inv-hint').innerText = state.inventory.hint;
-    document.getElementById('inv-double').innerText = state.inventory.double;
-    document.getElementById('double-xp-status').style.display = state.doubleActive ? 'block' : 'none';
+    document.getElementById("inv-hint").innerText = state.inventory.hint;
+    document.getElementById("inv-double").innerText = state.inventory.double;
+    document.getElementById("double-xp-status").style.display = state.doubleActive ? "block" : "none";
 
     // Thème
-    document.documentElement.setAttribute('data-theme', state.theme);
-    ['neon', 'parchment', 'pixel'].forEach((t, idx) => {
-        const reqLvl = [3, 5, 8][idx];
+    document.documentElement.setAttribute("data-theme", state.theme);
+    const themeLevels =;
+    ["neon", "parchment", "pixel"].forEach((t, idx) => {
+        const reqLvl = themeLevels[idx];
         const btn = document.getElementById("btn-theme-" + t);
-        if (level >= reqLvl) {
-            btn.innerText = state.theme === t ? "Équipé" : "Équiper";
-            btn.disabled = false;
-        } else {
-            btn.innerText = "Niv. " + reqLvl + " requis";
-            btn.disabled = true;
+        if (btn) {
+            if (level >= reqLvl) {
+                btn.innerText = state.theme === t ? "Équipé" : "Équiper";
+                btn.disabled = false;
+            } else {
+                btn.innerText = "Niv. " + reqLvl + " requis";
+                btn.disabled = true;
+            }
         }
     });
 
     // Badges
-    const badgesContainer = document.getElementById('badges-container');
-    badgesContainer.innerHTML = '';
+    const badgesContainer = document.getElementById("badges-container");
+    badgesContainer.innerHTML = "";
     allBadges.forEach(b => {
         const unlocked = b.check(state);
-        badgesContainer.innerHTML += '<div class="badge ' + (unlocked ? 'unlocked' : '') + '">' +
-            '<div style="font-size:20px;">' + b.icon + '</div>' + b.name +
-        '</div>';
+        badgesContainer.innerHTML += '<div class="badge ' + (unlocked ? "unlocked" : "") + '">' +
+            '<div style="font-size:20px;">' + b.icon + "</div>" + b.name +
+        "</div>";
     });
 
     // Historique
-    const historyList = document.getElementById('history-list');
-    historyList.innerHTML = state.history.length === 0 ? '<p>Aucune quête enregistrée.</p>' : '';
+    const historyList = document.getElementById("history-list");
+    historyList.innerHTML = state.history.length === 0 ? "<p>Aucune quête enregistrée.</p>" : "";
     state.history.slice().reverse().forEach(h => {
-        const statusText = h.completed ? '✅ Validé' : ('❌ ' + h.errors + ' faute(s)');
-        historyList.innerHTML += '<div class="history-item ' + (h.completed ? '' : 'failed') + '">' +
-            '<strong>' + h.title + '</strong> - ' + statusText +
-            '<br><small>' + h.date + '</small>' +
-        '</div>';
+        const statusText = h.completed ? "✅ Validé" : ("❌ " + h.errors + " faute(s)");
+        historyList.innerHTML += '<div class="history-item ' + (h.completed ? "" : "failed") + '">' +
+            "<strong>" + h.title + "</strong> - " + statusText +
+            "<br><small>" + h.date + "</small>" +
+        "</div>";
     });
 
-    document.getElementById('worker-url').value = state.workerUrl || '';
+    document.getElementById("worker-url").value = state.workerUrl || "";
 }
 
 // --- 5. LOGIQUE IA & VÉRIFICATION AVEC HISTORIQUE ---
 function simpleHash(str) {
-    return str.toLowerCase().replace(/\s+/g, '').slice(0, 40);
+    return str.toLowerCase().replace(/\s+/g, "").slice(0, 40);
 }
 
 async function fileToBase64(file) {
@@ -145,10 +148,10 @@ async function fileToBase64(file) {
 }
 
 async function submitHomework(isHint) {
-    const title = document.getElementById('quest-title').value.trim() || "Exercice sans titre";
-    const text = document.getElementById('quest-text').value.trim();
-    const fileInput = document.getElementById('quest-file');
-    const feedbackBox = document.getElementById('ai-feedback');
+    const title = document.getElementById("quest-title").value.trim() || "Exercice sans titre";
+    const text = document.getElementById("quest-text").value.trim();
+    const fileInput = document.getElementById("quest-file");
+    const feedbackBox = document.getElementById("ai-feedback");
 
     if (!text && fileInput.files.length === 0) {
         alert("Ajoute un texte ou une photo de ton devoir !");
@@ -161,11 +164,11 @@ async function submitHomework(isHint) {
         saveState();
     }
 
-    feedbackBox.style.display = 'block';
+    feedbackBox.style.display = "block";
     feedbackBox.innerHTML = "⏳ <em>Le Sage IA analyse ton parchemin et consulte ton historique...</em>";
 
     let imageBase64 = null;
-    if (fileInput.files.length > 0 && fileInput.files[0].type.startsWith('image/')) {
+    if (fileInput.files.length > 0 && fileInput.files[0].type.startsWith("image/")) {
         imageBase64 = await fileToBase64(fileInput.files[0]);
     }
 
@@ -176,10 +179,10 @@ async function submitHomework(isHint) {
     if (state.workerUrl) {
         try {
             const response = await fetch(state.workerUrl, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
-                    mode: isHint ? 'hint' : 'grade',
+                    mode: isHint ? "hint" : "grade",
                     title: title,
                     text: text,
                     image: imageBase64,
@@ -244,7 +247,8 @@ async function submitHomework(isHint) {
             title: title,
             errors: result.errorsCount,
             completed: result.errorsCount === 0,
-            corrected: false,
+Utilisez le code avec précaution.
+corrected: false,
 date: new Date().toLocaleDateString()
 });
 }
@@ -263,23 +267,23 @@ statusMsg += " (Doublé par ta potion !)";
 state.totalXP += earnedXP;
 state.gold += earnedGold;
 saveState();
-feedbackBox.innerHTML = statusMsg + '' + result.feedback + '';
+feedbackBox.innerHTML = statusMsg + '' + result.feedback + "";
 }
 // --- 6. MODE ENTRAÎNEMENT ---
 let currentTrainingAns = "";
 function generateTraining() {
-const subj = document.getElementById('train-subject').value;
-const area = document.getElementById('training-area');
-area.style.display = 'block';
-document.getElementById('training-result').innerText = '';
+const subj = document.getElementById("train-subject").value;
+const area = document.getElementById("training-area");
+area.style.display = "block";
+document.getElementById("training-result").innerText = "";
 const a = Math.floor(Math.random() * 15) + 5;
 const b = Math.floor(Math.random() * 15) + 5;
-document.getElementById('training-question').innerText = "[" + subj + "] Question flash : Combien font " + a + " × " + b + " ?";
+document.getElementById("training-question").innerText = "[" + subj + "] Question flash : Combien font " + a + " × " + b + " ?";
 currentTrainingAns = String(a * b);
 }
 function checkTraining() {
-const ans = document.getElementById('training-answer').value.trim();
-const res = document.getElementById('training-result');
+const ans = document.getElementById("training-answer").value.trim();
+const res = document.getElementById("training-result");
 if (ans === currentTrainingAns) {
 state.totalXP += 10;
 state.gold += 5;
@@ -300,15 +304,15 @@ errors: last.errors,
 challengerLvl: calculateLevelFromTotalXP(state.totalXP).level
 };
 const code = btoa(encodeURIComponent(JSON.stringify(payload)));
-document.getElementById('pvp-export').value = code;
+document.getElementById("pvp-export").value = code;
 }
 function loadChallengeCode() {
 try {
-const code = document.getElementById('pvp-import').value.trim();
+const code = document.getElementById("pvp-import").value.trim();
 const data = JSON.parse(decodeURIComponent(atob(code)));
 activeChallenge = data;
-document.getElementById('pvp-active-box').style.display = 'block';
-document.getElementById('pvp-info').innerHTML = '⚔️ Défi chargé : "' + data.title + '" (Score de ton ami : ' + data.errors + ' faute(s)).
+document.getElementById("pvp-active-box").style.display = "block";
+document.getElementById("pvp-info").innerHTML = '⚔️ Défi chargé : "' + data.title + '" (Score de ton ami : ' + data.errors + ' faute(s)).
 Va dans l'onglet Quête et réussis cet exercice avec 0 faute pour gagner +30 XP bonus !';
 } catch (e) {
 alert("Code de défi invalide !");
@@ -332,19 +336,19 @@ function unlockOrEquipTheme(theme, reqLvl) {
 if (calculateLevelFromTotalXP(state.totalXP).level >= reqLvl) setTheme(theme);
 }
 function saveConfig() {
-state.workerUrl = document.getElementById('worker-url').value.trim();
+state.workerUrl = document.getElementById("worker-url").value.trim();
 saveState();
 alert("Configuration enregistrée !");
 }
 function switchTab(tabName, evt) {
-document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
-document.getElementById("tab-" + tabName).classList.add('active');
-if (evt && evt.currentTarget) evt.currentTarget.classList.add('active');
+document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
+document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+document.getElementById("tab-" + tabName).classList.add("active");
+if (evt && evt.currentTarget) evt.currentTarget.classList.add("active");
 }
 function resetData() {
 if (confirm("Effacer toute ta progression RPG ?")) {
-localStorage.removeItem('questHomeworkState');
+localStorage.removeItem("questHomeworkState");
 location.reload();
 }
 }
