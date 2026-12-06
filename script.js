@@ -247,7 +247,6 @@ async function submitHomework(isHint) {
             title: title,
             errors: result.errorsCount,
             completed: result.errorsCount === 0,
-Utilisez le code avec précaution.
 corrected: false,
 date: new Date().toLocaleDateString()
 });
