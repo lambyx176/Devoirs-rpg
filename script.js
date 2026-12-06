@@ -321,3 +321,68 @@ location.reload();
 }
 }
 updateUI();
+
+```javascript
+export default {
+  async fetch(request, env) {
+    // Gestion du CORS pour autoriser ton site GitHub Pages
+    const corsHeaders = {
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Methods": "POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type",
+    };
+
+    if (request.method === "OPTIONS") {
+      return new Response(null, { headers: corsHeaders });
+    }
+
+    try {
+      const { mode, title, text, image, pastAttempt } = await request.json();
+
+      // Construction du prompt avec accès à l'historique localStorage
+      let systemPrompt = `Tu es un maître de jeu bienveillant et professeur. Analyse le devoir de l'élève.
+Titre : ${title}
+Historique précédent de cet exercice : ${pastAttempt ? JSON.stringify(pastAttempt) : "Première tentative"}.
+Réponds UNIQUEMENT au format JSON strict : {"isCompleted": boolean, "errorsCount": number, "feedback": "explication claire et encourageante"}.`;
+
+      if (mode === "hint") {
+        systemPrompt += " L'élève a utilisé un Joker Indice : donne-lui un indice utile sans donner la réponse finale.";
+      }
+
+      const contents = [{ parts: [{ text: `${systemPrompt}\n\nTravail de l'élève :\n${text}` }] }];
+
+      // Ajout de l'image si l'élève a envoyé une photo de son cahier
+      if (image) {
+        const base64Data = image.split(",")[1];
+        const mimeType = image.split(";")[0].split(":")[1];
+        contents[0].parts.push({
+          inline_data: { mime_type: mimeType, data: base64Data }
+        });
+      }
+
+      const geminiResponse = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${env.GEMINI_API_KEY}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents,
+            generationConfig: { responseMimeType: "application/json" }
+          })
+        }
+      );
+
+      const data = await geminiResponse.json();
+      const aiText = data.candidates[0].content.parts[0].text;
+
+      return new Response(aiText, {
+        headers: { ...corsHeaders, "Content-Type": "application/json" }
+      });
+    } catch (err) {
+      return new Response(JSON.stringify({ error: err.message }), {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" }
+      });
+    }
+  }
+};
