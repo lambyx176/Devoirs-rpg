@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>QuestHomework RPG - Transforme tes devoirs en aventure</title>
-    <script src="script.js"></script>
     <style>
         /* --- THÈMES VISUELS --- */
         :root {
@@ -116,7 +115,7 @@
             <div class="pet-box">
                 <span class="pet-sprite" id="pet-emoji">🥚</span>
                 <strong id="pet-name">Œuf Mystérieux</strong>
-                <p style="font-size: 12px; opacity: 0.8;" id="pet-desc">Éclot au niveau 5</p>
+                <p style="font-size: 12px; opacity: 0.8;" id="pet-desc">Éclot au niveau 3</p>
             </div>
         </div>
 
@@ -136,12 +135,12 @@
     <!-- COLONNE DROITE : QUÊTES & MODES -->
     <main>
         <div class="tabs">
-            <button class="tab-btn active" onclick="switchTab('quest')">⚔️ Quête (Devoirs)</button>
-            <button class="tab-btn" onclick="switchTab('training')">🎯 Entraînement</button>
-            <button class="tab-btn" onclick="switchTab('pvp')">🤝 Défi Amis (PvP)</button>
-            <button class="tab-btn" onclick="switchTab('shop')">🛒 Boutique & Thèmes</button>
-            <button class="tab-btn" onclick="switchTab('history')">📜 Grimoire (Historique)</button>
-            <button class="tab-btn" onclick="switchTab('config')">⚙️ API</button>
+            <button class="tab-btn active" onclick="switchTab('quest', event)">⚔️ Quête (Devoirs)</button>
+            <button class="tab-btn" onclick="switchTab('training', event)">🎯 Entraînement</button>
+            <button class="tab-btn" onclick="switchTab('pvp', event)">🤝 Défi Amis (PvP)</button>
+            <button class="tab-btn" onclick="switchTab('shop', event)">🛒 Boutique & Thèmes</button>
+            <button class="tab-btn" onclick="switchTab('history', event)">📜 Grimoire (Historique)</button>
+            <button class="tab-btn" onclick="switchTab('config', event)">⚙️ API</button>
         </div>
 
         <!-- ONGLET 1 : SOUMISSION DE DEVOIR -->
@@ -191,5 +190,3 @@
         <!-- ONGLET 3 : DÉFI ENTRE AMIS (SANS SERVEUR) -->
         <div id="tab-pvp" class="tab-content card">
             <h2>🤝 Confrontation entre Amis</h2>
-            <p>Génère un code chiffré contenant ton exercice et ton score, et envoie-le à un ami. S'il fait moins d'erreurs que toi, il gagne un bonus d'XP !</p>
-            
