@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="default">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuestHomework RPG - Transforme tes devoirs en aventure</title>
+    <style>
+        /* --- THÈMES VISUELS --- */
+        :root {
+            --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --accent: #10b981;
+            --accent-hover: #059669; --border: #334155; --font: 'Segoe UI', system-ui, sans-serif;
+            --xp-bar: #22c55e;
+        }
+        [data-theme="neon"] {
+            --bg: #050505; --card: #11111a; --text: #00ffcc; --accent: #ff007f;
+            --accent-hover: #d6006b; --border: #00ffcc; --xp-bar: #ff007f;
+        }
+        [data-theme="parchment"] {
+            --bg: #eaddcf; --card: #f4ebd9; --text: #3e2723; --accent: #8d6e63;
+            --accent-hover: #6d4c41; --border: #bcaaa4; --font: 'Georgia', serif;
+            --xp-bar: #d84315;
+        }
+        [data-theme="pixel"] {
+            --bg: #2b2b2b; --card: #3c3f41; --text: #ffffff; --accent: #55ff55;
+            --accent-hover: #00aa00; --border: #ffffff; --font: 'Courier New', monospace;
+            --xp-bar: #55ff55;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: var(--bg); color: var(--text); font-family: var(--font);
+            line-height: 1.6; padding: 20px; transition: all 0.3s ease;
+        }
+        .container { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: 320px 1fr; gap: 20px; }
+        @media (max-width: 850px) { .container { grid-template-columns: 1fr; } }
+
+        .card {
+            background: var(--card); border: 2px solid var(--border); border-radius: 12px;
+            padding: 20px; margin-bottom: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+        h1, h2, h3 { margin-bottom: 12px; }
+        button {
+            background: var(--accent); color: #fff; border: none; padding: 10px 16px;
+            border-radius: 8px; cursor: pointer; font-weight: bold; font-family: inherit;
+            transition: transform 0.1s, background 0.2s;
+        }
+        button:hover { background: var(--accent-hover); }
+        button:active { transform: scale(0.98); }
+        button.secondary { background: transparent; border: 1px solid var(--border); color: var(--text); }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        input, textarea, select {
+            width: 100%; padding: 10px; margin-bottom: 12px; border-radius: 8px;
+            border: 1px solid var(--border); background: var(--bg); color: var(--text);
+            font-family: inherit;
+        }
+
+        /* --- BARRE D'XP MINECRAFT --- */
+        .xp-container { margin: 15px 0; }
+        .xp-bar-bg {
+            width: 100%; height: 22px; background: #000; border-radius: 11px;
+            border: 2px solid var(--border); overflow: hidden; position: relative;
+        }
+        .xp-bar-fill { height: 100%; background: var(--xp-bar); width: 0%; transition: width 0.5s ease; }
+        .xp-text {
+            position: absolute; width: 100%; text-align: center; top: 0;
+            font-size: 12px; font-weight: bold; color: #fff; text-shadow: 1px 1px 2px #000;
+        }
+
+        /* --- FAMILIER & BADGES --- */
+        .pet-box { text-align: center; padding: 15px; background: rgba(0,0,0,0.2); border-radius: 10px; }
+        .pet-sprite { font-size: 64px; display: block; margin-bottom: 5px; animation: bounce 2s infinite; }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+        .badges-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+        .badge {
+            padding: 8px; border: 1px solid var(--border); border-radius: 8px;
+            text-align: center; font-size: 12px; opacity: 0.3;
+        }
+        .badge.unlocked { opacity: 1; border-color: var(--accent); background: rgba(16, 185, 129, 0.1); }
+
+        /* --- ONGLETS --- */
+        .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        .tab-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); }
+        .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* --- JOKERS & BOUTIQUE --- */
+        .shop-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 10px; border-bottom: 1px solid var(--border);
+        }
+        .history-item { padding: 10px; border-left: 4px solid var(--accent); background: rgba(0,0,0,0.15); margin-bottom: 8px; }
+        .history-item.failed { border-left-color: #ef4444; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- COLONNE GAUCHE : PROFIL RPG -->
+    <aside>
+        <div class="card">
+            <h2 id="player-title">Apprenti Novice</h2>
+            <p>Niveau <strong id="player-level" style="font-size: 1.4em; color: var(--accent);">0</strong></p>
+            
+            <div class="xp-container">
+                <div class="xp-bar-bg">
+                    <div class="xp-bar-fill" id="xp-bar"></div>
+                    <div class="xp-text" id="xp-text">0 / 7 XP</div>
+                </div>
+                <small style="opacity: 0.8;">Total XP cumulé : <span id="total-xp">0</span> | Pièces d'Or : <span id="player-gold">0</span> 🪙</small>
+            </div>
+
+            <div class="pet-box">
+                <span class="pet-sprite" id="pet-emoji">🥚</span>
+                <strong id="pet-name">Œuf Mystérieux</strong>
+                <p style="font-size: 12px; opacity: 0.8;" id="pet-desc">Éclot au niveau 5</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>🎒 Inventaire & Jokers</h3>
+            <p>💡 Indices IA : <strong id="inv-hint">1</strong></p>
+            <p>⚡ Potion XP x2 : <strong id="inv-double">1</strong> <button class="secondary" style="padding:2px 8px; font-size:12px;" onclick="activateDoubleXP()" id="btn-use-double">Activer</button></p>
+            <p id="double-xp-status" style="color: var(--accent); font-size: 12px; display: none;">🔥 Bonus XP x2 ACTIF pour le prochain devoir !</p>
+        </div>
+
+        <div class="card">
+            <h3>🏆 Hauts Faits</h3>
+            <div class="badges-grid" id="badges-container"></div>
+        </div>
+    </aside>
+
+    <!-- COLONNE DROITE : QUÊTES & MODES -->
+    <main>
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('quest')">⚔️ Quête (Devoirs)</button>
+            <button class="tab-btn" onclick="switchTab('training')">🎯 Entraînement</button>
+            <button class="tab-btn" onclick="switchTab('pvp')">🤝 Défi Amis (PvP)</button>
+            <button class="tab-btn" onclick="switchTab('shop')">🛒 Boutique & Thèmes</button>
+            <button class="tab-btn" onclick="switchTab('history')">📜 Grimoire (Historique)</button>
+            <button class="tab-btn" onclick="switchTab('config')">⚙️ API</button>
+        </div>
+
+        <!-- ONGLET 1 : SOUMISSION DE DEVOIR -->
+        <div id="tab-quest" class="tab-content active card">
+            <h2>Soumettre un Exercice</h2>
+            <p style="font-size: 14px; margin-bottom: 15px; opacity: 0.8;">
+                L'IA vérifie ton travail. Corriger un exercice raté rapporte de l'XP par faute corrigée !
+            </p>
+            
+            <label>Matière / Titre de la quête :</label>
+            <input type="text" id="quest-title" placeholder="Ex: Maths - Équations du 1er degré Ex 4">
+
+            <label>Énoncé & Ta réponse (Texte) :</label>
+            <textarea id="quest-text" rows="5" placeholder="Colle l'énoncé et ta réponse ici..."></textarea>
+
+            <label>Ou importe une photo / fichier de ton devoir :</label>
+            <input type="file" id="quest-file" accept="image/*,.txt,.pdf">
+
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <button onclick="submitHomework(false)" id="btn-submit">⚔️ Valider la Quête</button>
+                <button class="secondary" onclick="submitHomework(true)" id="btn-hint">💡 Utiliser un Joker Indice</button>
+            </div>
+
+            <div id="ai-feedback" style="margin-top: 20px; padding: 15px; border-radius: 8px; background: rgba(0,0,0,0.2); display: none;"></div>
+        </div>
+
+        <!-- ONGLET 2 : MODE ENTRAÎNEMENT -->
+        <div id="tab-training" class="tab-content card">
+            <h2>🎯 Mode Entraînement</h2>
+            <p>Génère un mini-exercice rapide pour gagner un peu d'XP et d'or sans pression.</p>
+            <select id="train-subject">
+                <option value="Mathématiques">Mathématiques</option>
+                <option value="Français / Grammaire">Français / Grammaire</option>
+                <option value="Histoire-Géo">Histoire-Géo</option>
+                <option value="Anglais">Anglais</option>
+                <option value="Sciences">Sciences</option>
+            </select>
+            <button onclick="generateTraining()">🎲 Générer un exercice</button>
+            <div id="training-area" style="margin-top: 15px; display: none;">
+                <p id="training-question" style="font-weight: bold; margin-bottom: 10px;"></p>
+                <input type="text" id="training-answer" placeholder="Ta réponse...">
+                <button onclick="checkTraining()">Vérifier</button>
+                <p id="training-result" style="margin-top: 10px;"></p>
+            </div>
+        </div>
+
+        <!-- ONGLET 3 : DÉFI ENTRE AMIS (SANS SERVEUR) -->
+        <div id="tab-pvp" class="tab-content card">
+            <h2>🤝 Confrontation entre Amis</h2>
+            <p>Génère un code chiffré contenant ton exercice et ton score, et envoie-le à un ami. S'il fait moins d'erreurs que toi, il gagne un bonus d'XP !</p>
+            
