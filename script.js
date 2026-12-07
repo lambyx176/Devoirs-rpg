@@ -12,8 +12,6 @@
     let transformersPromise = null;
     let modelPromise = null;
     let imageDataUrl = "";
-
-    import { pipeline } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2";
     
     function setStatus(message) {
         const status = document.getElementById("api-status");
