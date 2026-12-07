@@ -90,7 +90,6 @@
         try {
             modelPromise ||= (async () => {
                 transformersPromise ||= import(TRANSFORMERS_URL);
-                import { pipeline } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2";
                 const { pipeline, env } = await transformersPromise;
                 env.allowLocalModels = false;
                 const device = navigator.gpu ? "webgpu" : "wasm";
