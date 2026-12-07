@@ -6,7 +6,7 @@
     const CORE_API_URL = `https://api.github.com/repos/lambyx176/Devoirs-rpg/contents/script.js?ref=${CORE_REVISION}`;
     const CORE_RAW_URL = `https://raw.githubusercontent.com/lambyx176/Devoirs-rpg/${CORE_REVISION}/script.js`;
     const MODEL_ID = "onnx-community/SmolVLM-256M-Instruct";
-    const TRANSFORMERS_URL = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2";
+    const TRANSFORMERS_URL = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2";
     const MAX_IMAGE_BYTES = 15 * 1024 * 1024;
     let generator = null;
     let transformersPromise = null;
