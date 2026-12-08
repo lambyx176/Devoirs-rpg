@@ -96,9 +96,11 @@
         if (ocrGenerator) return ocrGenerator;
         const { pipeline, env } = await getTransformers();
         env.allowLocalModels = false;
+        // This model publishes standard ONNX files, not decoder_model_merged_q4.onnx.
+        // Use fp32 so Transformers.js selects the model files that actually exist.
         ocrPromise ||= pipeline("image-to-text", OCR_MODEL_ID, {
             device: navigator.gpu ? "webgpu" : "wasm",
-            dtype: "q4",
+            dtype: "fp32",
             progress_callback: progress => {
                 if (progress.status === "progress" && Number.isFinite(progress.progress)) {
                     setStatus(`⏳ Transcription : téléchargement du modèle OCR ${Math.round(progress.progress)} %`);
@@ -128,12 +130,12 @@
 
     async function loadLocalAI() {
         if (ocrGenerator && textGenerator) return { ocr: ocrGenerator, text: textGenerator };
-        setStatus(`⏳ Chargement des modèles locaux…`);
+        setStatus("⏳ Chargement des modèles locaux…");
         const button = document.getElementById("btn-load-local-ai");
         if (button) button.disabled = true;
         try {
             const ocr = await loadOCR();
-            setStatus(`⏳ Chargement du modèle de correction…`);
+            setStatus("⏳ Chargement du modèle de correction…");
             const text = await loadTextAI();
             setStatus("✅ Les modèles locaux sont chargés.");
             return { ocr, text };
@@ -212,7 +214,7 @@
     function simpleHash(text) {
         const input = String(text).toLowerCase().replace(/\s+/g, "") + (imageDataUrl || "");
         let hash = 2166136261;
-        for (let i = 0; i < input.length; i++) hash = imul(hash ^ input.charCodeAt(i), 16777619);
+        for (let i = 0; i < input.length; i++) hash = Math.imul(hash ^ input.charCodeAt(i), 16777619);
         return (hash >>> 0).toString(36);
     }
 
